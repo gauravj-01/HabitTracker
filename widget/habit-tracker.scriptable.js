@@ -4,9 +4,9 @@
 
 // === CONFIGURATION ===
 // Replace with your deployed Vercel URL (e.g. https://habit-tracker.vercel.app)
-const BASE_URL = "https://YOUR-APP.vercel.app";
+const BASE_URL = "https://habit-tracker-black-alpha.vercel.app";
 // Optional: if you set API_SECRET in Vercel, paste it here; otherwise leave ""
-const API_SECRET = "";
+const API_SECRET = "24df93da43823688eef6f6a84497285900ce98d7ccbec2f5";
 // =====================
 
 function getLocalDateStr() {
@@ -25,7 +25,14 @@ async function fetchData() {
   }
   const req = new Request(url);
   req.timeoutInterval = 10;
-  return await req.loadJSON();
+  const data = await req.loadJSON();
+  const status = req.response ? req.response.statusCode : 200;
+  if (status >= 400 || (data && data.error)) {
+    throw new Error(
+      `HTTP ${status}: ${(data && data.error) || "Request failed"}`
+    );
+  }
+  return data;
 }
 
 function buildWidget(data) {
@@ -115,7 +122,8 @@ try {
 } catch (err) {
   const w = new ListWidget();
   w.backgroundColor = new Color("#09090b");
-  const t = w.addText("Could not load habits.\nCheck BASE_URL in script.");
+  const msg = err && err.message ? err.message : "Could not load habits.\nCheck BASE_URL in script.";
+  const t = w.addText(msg);
   t.font = Font.systemFont(12);
   t.textColor = new Color("#f87171");
   if (config.runsInWidget) {
